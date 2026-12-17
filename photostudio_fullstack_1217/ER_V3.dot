@@ -1,0 +1,55 @@
+digraph ER {
+  graph [rankdir=LR, splines=ortho, nodesep=0.42, ranksep=0.75, bgcolor="white", fontname="Noto Sans CJK SC", label="LIGHT STUDIO 摄影工作室管理信息系统 ER 图（V4 累计选片与长期交付）\nPK 主键 · FK 外键 · 1:N 一对多", labelloc=t, fontsize=22, pad=0.25];
+  node [shape=plain, fontname="Noto Sans CJK SC", fontsize=10];
+  edge [fontname="Noto Sans CJK SC", fontsize=8, color="#52657A", arrowsize=0.7];
+  Store [label=< <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0"><TR><TD BGCOLOR="#DCE6F1"><B>Store 门店</B></TD></TR><TR><TD ALIGN="LEFT">PK id</TD></TR><TR><TD ALIGN="LEFT">name UNIQUE</TD></TR></TABLE> >];
+  User [label=< <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0"><TR><TD BGCOLOR="#DCE6F1"><B>User 用户/员工</B></TD></TR><TR><TD ALIGN="LEFT">PK id</TD></TR><TR><TD ALIGN="LEFT">FK store_id</TD></TR><TR><TD ALIGN="LEFT">username UNIQUE, role</TD></TR><TR><TD ALIGN="LEFT">password_hash, active</TD></TR><TR><TD ALIGN="LEFT">guide_completed</TD></TR></TABLE> >];
+  Package [label=< <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0"><TR><TD BGCOLOR="#DCE6F1"><B>Package 套餐</B></TD></TR><TR><TD ALIGN="LEFT">PK id</TD></TR><TR><TD ALIGN="LEFT">FK store_id</TD></TR><TR><TD ALIGN="LEFT">name, price, quota</TD></TR><TR><TD ALIGN="LEFT">raw_included, active</TD></TR><TR><TD ALIGN="LEFT">UNIQUE(store_id,name)</TD></TR></TABLE> >];
+  Order [label=< <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0"><TR><TD BGCOLOR="#C6E0B4"><B>Order 订单（核心）</B></TD></TR><TR><TD ALIGN="LEFT">PK id · code UNIQUE</TD></TR><TR><TD ALIGN="LEFT">FK store_id, customer_id</TD></TR><TR><TD ALIGN="LEFT">FK package_id / staff IDs</TD></TR><TR><TD ALIGN="LEFT">套餐快照、预约、stage</TD></TR><TR><TD ALIGN="LEFT">selection_locked, closed</TD></TR><TR><TD ALIGN="LEFT">version_id 乐观锁</TD></TR></TABLE> >];
+  Payment [label=< <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0"><TR><TD BGCOLOR="#FFF2CC"><B>Payment 款项</B></TD></TR><TR><TD ALIGN="LEFT">PK id · FK order_id</TD></TR><TR><TD ALIGN="LEFT">sequence, amount, status</TD></TR><TR><TD ALIGN="LEFT">paid_at, confirmed_by</TD></TR><TR><TD ALIGN="LEFT">UNIQUE(order_id,sequence)</TD></TR><TR><TD ALIGN="LEFT">version_id 乐观锁</TD></TR></TABLE> >];
+  Photo [label=< <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0"><TR><TD BGCOLOR="#FCE4D6"><B>Photo 原片照片</B></TD></TR><TR><TD ALIGN="LEFT">PK id · FK order_id</TD></TR><TR><TD ALIGN="LEFT">code, original_path, sha256</TD></TR><TR><TD ALIGN="LEFT">deleted_at</TD></TR><TR><TD ALIGN="LEFT">UNIQUE(order_id,code)</TD></TR></TABLE> >];
+  PhotoVersion [label=< <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0"><TR><TD BGCOLOR="#FCE4D6"><B>PhotoVersion 照片版本</B></TD></TR><TR><TD ALIGN="LEFT">PK id · FK photo_id</TD></TR><TR><TD ALIGN="LEFT">FK source_version_id (self)</TD></TR><TR><TD ALIGN="LEFT">version_no, kind, file_path</TD></TR><TR><TD ALIGN="LEFT">sha256, uploaded_by, created_at</TD></TR><TR><TD ALIGN="LEFT">UNIQUE(photo_id,version_no)</TD></TR></TABLE> >];
+  Annotation [label=< <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0"><TR><TD BGCOLOR="#FCE4D6"><B>Annotation 批注</B></TD></TR><TR><TD ALIGN="LEFT">PK id · FK order_id/photo_id</TD></TR><TR><TD ALIGN="LEFT">FK version_id, created_by</TD></TR><TR><TD ALIGN="LEFT">kind, body, x/y/geometry</TD></TR><TR><TD ALIGN="LEFT">status, created_at</TD></TR></TABLE> >];
+  SelectionList [label=< <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0"><TR><TD BGCOLOR="#E4DFEC"><B>SelectionList 选片清单</B></TD></TR><TR><TD ALIGN="LEFT">PK id · FK order_id</TD></TR><TR><TD ALIGN="LEFT">revision, status, reason</TD></TR><TR><TD ALIGN="LEFT">created_by, created_at</TD></TR><TR><TD ALIGN="LEFT">UNIQUE(order_id,revision)</TD></TR></TABLE> >];
+  SelectionItem [label=< <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0"><TR><TD BGCOLOR="#E4DFEC"><B>SelectionItem 选片明细</B></TD></TR><TR><TD ALIGN="LEFT">PK id · FK selection_id</TD></TR><TR><TD ALIGN="LEFT">FK photo_id</TD></TR><TR><TD ALIGN="LEFT">UNIQUE(selection_id,photo_id)</TD></TR></TABLE> >];
+  AddonRequest [label=< <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0"><TR><TD BGCOLOR="#FFF2CC"><B>AddonRequest 加购申请</B></TD></TR><TR><TD ALIGN="LEFT">PK id · FK order_id</TD></TR><TR><TD ALIGN="LEFT">requested_count, status</TD></TR><TR><TD ALIGN="LEFT">confirmed_by, created_at</TD></TR></TABLE> >];
+  DeliveryBatch [label=< <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0"><TR><TD BGCOLOR="#E2F0D9"><B>DeliveryBatch 交付批次</B></TD></TR><TR><TD ALIGN="LEFT">PK id · FK order_id</TD></TR><TR><TD ALIGN="LEFT">batch_no, status</TD></TR><TR><TD ALIGN="LEFT">confirmed_by, created_at</TD></TR><TR><TD ALIGN="LEFT">UNIQUE(order_id,batch_no)</TD></TR></TABLE> >];
+  DeliveryItem [label=< <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0"><TR><TD BGCOLOR="#E2F0D9"><B>DeliveryItem 交付明细</B></TD></TR><TR><TD ALIGN="LEFT">PK id · FK batch_id</TD></TR><TR><TD ALIGN="LEFT">FK photo_id, version_id</TD></TR><TR><TD ALIGN="LEFT">UNIQUE(batch_id,photo_id)</TD></TR></TABLE> >];
+  ActivityLog [label=< <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0"><TR><TD BGCOLOR="#DDEBF7"><B>ActivityLog 操作日志</B></TD></TR><TR><TD ALIGN="LEFT">PK id · FK actor_id/order_id</TD></TR><TR><TD ALIGN="LEFT">actor_role, actor_username</TD></TR><TR><TD ALIGN="LEFT">action, target, detail</TD></TR><TR><TD ALIGN="LEFT">result, http_status, ip</TD></TR><TR><TD ALIGN="LEFT">created_at</TD></TR></TABLE> >];
+  WorkTask [label=< <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0"><TR><TD BGCOLOR="#DDEBF7"><B>WorkTask 工作任务</B></TD></TR><TR><TD ALIGN="LEFT">PK id · FK store_id/order_id</TD></TR><TR><TD ALIGN="LEFT">FK assigned_to, created_by</TD></TR><TR><TD ALIGN="LEFT">title, due_at, status</TD></TR><TR><TD ALIGN="LEFT">description, created_at</TD></TR></TABLE> >];
+  Message [label=< <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0"><TR><TD BGCOLOR="#F4CCCC"><B>Message 客服沟通</B></TD></TR><TR><TD ALIGN="LEFT">PK id · FK order_id</TD></TR><TR><TD ALIGN="LEFT">FK sender_id, recipient_id</TD></TR><TR><TD ALIGN="LEFT">body, created_at, read_at</TD></TR><TR><TD ALIGN="LEFT">仅 customer/service 端点可写</TD></TR></TABLE> >];
+
+  CustomerAcceptance [label=< <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0"><TR><TD BGCOLOR="#D9EAD3"><B>CustomerAcceptance 客户验收</B></TD></TR><TR><TD ALIGN="LEFT">PK id · FK order_id UNIQUE</TD></TR><TR><TD ALIGN="LEFT">status（pending/accepted）</TD></TR><TR><TD ALIGN="LEFT">FK accepted_by</TD></TR><TR><TD ALIGN="LEFT">accepted_at, updated_at</TD></TR><TR><TD ALIGN="LEFT">与 Payment 尾款状态分离</TD></TR></TABLE> >];
+  RevisionRequest [label=< <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0"><TR><TD BGCOLOR="#FCE4D6"><B>RevisionRequest 返修申请</B></TD></TR><TR><TD ALIGN="LEFT">PK id · FK order_id</TD></TR><TR><TD ALIGN="LEFT">FK photo_id, version_id</TD></TR><TR><TD ALIGN="LEFT">FK customer_id</TD></TR><TR><TD ALIGN="LEFT">body, status, timestamps</TD></TR></TABLE> >];
+
+  Store -> User [label="1:N"];
+  Store -> Package [label="1:N"];
+  Store -> Order [label="1:N"];
+  Store -> WorkTask [label="1:N"];
+  User -> Order [label="客户/员工分配"];
+  Package -> Order [label="1:N · 快照固化"];
+  Order -> Payment [label="1:N"];
+  Order -> CustomerAcceptance [label="1:0..1 · 独立验收"];
+  User -> CustomerAcceptance [label="验收人"];
+  Order -> Photo [label="1:N"];
+  Photo -> PhotoVersion [label="1:N"];
+  PhotoVersion -> PhotoVersion [label="来源版本"];
+  Order -> SelectionList [label="1:N"];
+  SelectionList -> SelectionItem [label="1:N"];
+  Photo -> SelectionItem [label="1:N"];
+  Order -> Annotation [label="1:N"];
+  PhotoVersion -> Annotation [label="1:N"];
+  Order -> AddonRequest [label="1:N"];
+  Order -> DeliveryBatch [label="1:N"];
+  DeliveryBatch -> DeliveryItem [label="1:N"];
+  Photo -> DeliveryItem [label="1:N"];
+  PhotoVersion -> DeliveryItem [label="1:N · 指定版本"];
+  Order -> ActivityLog [label="1:N"];
+  User -> ActivityLog [label="1:N"];
+  Order -> WorkTask [label="1:N"];
+  User -> WorkTask [label="分配/创建"];
+  Order -> Message [label="1:N"];
+  User -> Message [label="发送/接收"];
+  Order -> RevisionRequest [label="1:N"];
+  PhotoVersion -> RevisionRequest [label="指定返修版本"];
+}
