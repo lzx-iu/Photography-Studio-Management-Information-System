@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.edu.hdu.photostudio.mapper.PackageMapper">
+
+    <select id="findById" resultType="package">
+        select * from `package` where id = #{id}
+    </select>
+
+    <select id="findInStore" resultType="package">
+        select * from `package` where id = #{id} and store_id = #{storeId}
+    </select>
+
+    <select id="listByStore" resultType="package">
+        select * from `package` where store_id = #{storeId} order by id
+    </select>
+
+    <select id="listActiveByStore" resultType="package">
+        select * from `package` where store_id = #{storeId} and active = 1 order by id
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        insert into `package`(store_id, name, price, retouch_quota, raw_included, description, active)
+        values (#{storeId}, #{name}, #{price}, #{retouchQuota}, coalesce(#{rawIncluded}, 1),
+                coalesce(#{description}, ''), coalesce(#{active}, 1))
+    </insert>
+
+    <update id="updateActive">
+        update `package` set active = #{active} where id = #{id}
+    </update>
+</mapper>

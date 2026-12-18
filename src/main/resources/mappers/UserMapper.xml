@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.edu.hdu.photostudio.mapper.UserMapper">
+
+    <select id="findById" resultType="user">
+        select * from `user` where id = #{id}
+    </select>
+
+    <select id="findByUsername" resultType="user">
+        select * from `user` where username = #{username}
+    </select>
+
+    <select id="listByStore" resultType="user">
+        select * from `user` where store_id = #{storeId} order by id
+    </select>
+
+    <select id="findActiveByRole" resultType="user">
+        select * from `user`
+        where store_id = #{storeId} and role = #{role} and active = 1
+        <if test="id != null">and id = #{id}</if>
+        limit 1
+    </select>
+
+    <select id="countAll" resultType="int">
+        select count(*) from `user`
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        insert into `user`(username, display_name, password_hash, role, store_id, active, guide_completed)
+        values (#{username}, #{displayName}, #{passwordHash}, #{role}, #{storeId},
+                coalesce(#{active}, 1), coalesce(#{guideCompleted}, 0))
+    </insert>
+
+    <update id="updateGuideCompleted">
+        update `user` set guide_completed = #{guideCompleted} where id = #{id}
+    </update>
+</mapper>

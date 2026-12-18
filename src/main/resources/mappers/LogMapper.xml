@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.edu.hdu.photostudio.mapper.LogMapper">
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        insert into activity_log(order_id, actor_id, actor_role, actor_username, action, target, detail, result,
+                                 http_status, ip_address, created_at)
+        values (#{orderId}, #{actorId}, #{actorRole}, #{actorUsername}, #{action}, #{target}, #{detail},
+                coalesce(#{result}, 'success'), #{httpStatus}, #{ipAddress}, coalesce(#{createdAt}, now()))
+    </insert>
+
+    <select id="listByOrder" resultType="activityLog">
+        select * from activity_log where order_id = #{orderId} order by created_at desc
+    </select>
+
+    <select id="listRecentByStore" resultType="activityLog">
+        select l.* from activity_log l join `user` u on u.id = l.actor_id
+        where u.store_id = #{storeId}
+        order by l.created_at desc
+        limit #{limit}
+    </select>
+
+    <select id="search" resultType="activityLog">
+        select l.* from activity_log l join `user` u on u.id = l.actor_id
+        where u.store_id = #{storeId}
+        <if test="role != null and role != ''">and l.actor_role = #{role}</if>
+        <if test="username != null and username != ''">and l.actor_username like concat('%', #{username}, '%')</if>
+        <if test="action != null and action != ''">and l.action like concat('%', #{action}, '%')</if>
+        <if test="start != null">and l.created_at &gt;= #{start}</if>
+        <if test="end != null">and l.created_at &lt; #{end}</if>
+        order by l.created_at desc
+        limit #{limit}
+    </select>
+
+    <select id="listTasksByAssignee" resultType="workTask">
+        select * from work_task where assigned_to = #{userId}
+        order by due_at is null, due_at asc
+    </select>
+
+    <select id="listTasksByStore" resultType="workTask">
+        select * from work_task where store_id = #{storeId} order by due_at asc limit #{limit}
+    </select>
+
+    <select id="findTask" resultType="workTask">
+        select * from work_task where id = #{id}
+    </select>
+
+    <insert id="insertTask" useGeneratedKeys="true" keyProperty="id">
+        insert into work_task(store_id, order_id, assigned_to, created_by, title, description, due_at, status,
+                              created_at)
+        values (#{storeId}, #{orderId}, #{assignedTo}, #{createdBy}, #{title}, #{description}, #{dueAt},
+                coalesce(#{status}, 'todo'), coalesce(#{createdAt}, now()))
+    </insert>
+
+    <update id="updateTaskStatus">
+        update work_task set status = #{status} where id = #{id}
+    </update>
+
+    <select id="listMessages" resultType="message">
+        select * from message where order_id = #{orderId} order by created_at asc
+    </select>
+
+    <insert id="insertMessage" useGeneratedKeys="true" keyProperty="id">
+        insert into message(order_id, sender_id, recipient_id, body, created_at)
+        values (#{orderId}, #{senderId}, #{recipientId}, #{body}, coalesce(#{createdAt}, now()))
+    </insert>
+</mapper>

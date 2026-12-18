@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.edu.hdu.photostudio.mapper.PhotoVersionMapper">
+
+    <select id="findById" resultType="photoVersion">
+        select * from photo_version where id = #{id}
+    </select>
+
+    <select id="listByPhoto" resultType="photoVersion">
+        select * from photo_version where photo_id = #{photoId} order by version_no desc
+    </select>
+
+    <select id="listByOrder" resultType="photoVersion">
+        select v.* from photo_version v join photo p on p.id = v.photo_id
+        where p.order_id = #{orderId} and p.deleted_at is null
+        order by v.photo_id, v.version_no
+    </select>
+
+    <select id="maxVersionNo" resultType="java.lang.Integer">
+        select coalesce(max(version_no), 0) from photo_version where photo_id = #{photoId}
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        insert into photo_version(photo_id, version_no, kind, file_path, sha256, uploaded_by, created_at,
+                                  source_version_id)
+        values (#{photoId}, #{versionNo}, #{kind}, #{filePath}, #{sha256}, #{uploadedBy},
+                coalesce(#{createdAt}, now()), #{sourceVersionId})
+    </insert>
+
+    <select id="countByOrderAndKinds" resultType="int">
+        select count(*) from photo_version v join photo p on p.id = v.photo_id
+        where p.order_id = #{orderId} and p.deleted_at is null and v.kind in
+        <foreach collection="kinds" item="k" open="(" separator="," close=")">#{k}</foreach>
+    </select>
+
+    <select id="photoIdsWithKind" resultType="java.lang.Integer">
+        select distinct v.photo_id from photo_version v join photo p on p.id = v.photo_id
+        where p.order_id = #{orderId} and p.deleted_at is null and v.kind in
+        <foreach collection="kinds" item="k" open="(" separator="," close=")">#{k}</foreach>
+    </select>
+
+    <select id="countRevisionFrom" resultType="int">
+        select count(*) from photo_version
+        where photo_id = #{photoId} and kind = 'revision' and source_version_id = #{sourceVersionId}
+    </select>
+</mapper>

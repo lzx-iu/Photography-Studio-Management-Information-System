@@ -1,0 +1,39 @@
+server:
+  port: 8081
+  servlet:
+    session:
+      tracking-modes: cookie   # 关闭 ;jsessionid 的 URL 重写，保持与原版一致的链接形式
+
+spring:
+  application:
+    name: photostudio
+
+  datasource:
+    type: com.alibaba.druid.pool.DruidDataSource
+    druid:
+      url: jdbc:mysql://localhost:3306/lightstudio?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true
+      username: root
+      password: '${STUDIO_DB_PASSWORD:Bl19940923!}'   # 优先读环境变量 STUDIO_DB_PASSWORD，未设置时用本地默认值
+      driver-class-name: com.mysql.cj.jdbc.Driver
+
+  thymeleaf:
+    cache: false
+    encoding: UTF-8
+
+  servlet:
+    multipart:
+      max-file-size: 50MB
+      max-request-size: 200MB
+
+# MyBatis 配置
+mybatis:
+  mapper-locations: classpath:mappers/*.xml
+  type-aliases-package: cn.edu.hdu.photostudio.pojo
+  configuration:
+    map-underscore-to-camel-case: true
+    auto-mapping-behavior: full
+    log-impl: org.apache.ibatis.logging.slf4j.Slf4jImpl
+
+# 业务配置：上传目录（对应 Flask 的 UPLOAD_FOLDER）
+studio:
+  upload-dir: ./uploads

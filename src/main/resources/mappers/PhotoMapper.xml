@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.edu.hdu.photostudio.mapper.PhotoMapper">
+
+    <select id="findById" resultType="photo">
+        select * from photo where id = #{id}
+    </select>
+
+    <select id="findLiveByOrderAndCode" resultType="photo">
+        select * from photo where order_id = #{orderId} and code = #{code} and deleted_at is null limit 1
+    </select>
+
+    <select id="listLiveByOrder" resultType="photo">
+        select * from photo where order_id = #{orderId} and deleted_at is null order by id
+    </select>
+
+    <select id="listByStore" resultType="photo">
+        select p.* from photo p join orders o on o.id = p.order_id
+        where o.store_id = #{storeId} and p.deleted_at is null
+        order by p.id
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        insert into photo(order_id, code, created_at) values (#{orderId}, #{code}, coalesce(#{createdAt}, now()))
+    </insert>
+
+    <update id="updateOriginal">
+        update photo set original_path = #{originalPath}, sha256 = #{sha256} where id = #{id}
+    </update>
+</mapper>

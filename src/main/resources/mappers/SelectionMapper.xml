@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.edu.hdu.photostudio.mapper.SelectionMapper">
+
+    <select id="findById" resultType="selectionList">
+        select * from selection_list where id = #{id}
+    </select>
+
+    <select id="listByOrder" resultType="selectionList">
+        select * from selection_list where order_id = #{orderId} order by revision desc
+    </select>
+
+    <select id="findLatest" resultType="selectionList">
+        select * from selection_list where order_id = #{orderId} order by revision desc limit 1
+    </select>
+
+    <select id="findLatestLocked" resultType="selectionList">
+        select * from selection_list where order_id = #{orderId} and status = 'locked' order by revision desc limit 1
+    </select>
+
+    <select id="maxRevision" resultType="java.lang.Integer">
+        select coalesce(max(revision), 0) from selection_list where order_id = #{orderId}
+    </select>
+
+    <insert id="insertList" useGeneratedKeys="true" keyProperty="id">
+        insert into selection_list(order_id, revision, status, reason, created_by, created_at)
+        values (#{orderId}, #{revision}, coalesce(#{status}, 'locked'), #{reason}, #{createdBy},
+                coalesce(#{createdAt}, now()))
+    </insert>
+
+    <insert id="insertItem">
+        insert into selection_item(selection_id, photo_id) values (#{selectionId}, #{photoId})
+    </insert>
+
+    <select id="listItems" resultType="selectionItem">
+        select * from selection_item where selection_id = #{selectionId} order by photo_id
+    </select>
+
+    <update id="updateStatus">
+        update selection_list set status = #{status}, reason = coalesce(#{reason}, reason) where id = #{id}
+    </update>
+</mapper>

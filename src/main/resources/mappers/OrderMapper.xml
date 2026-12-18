@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.edu.hdu.photostudio.mapper.OrderMapper">
+
+    <select id="findById" resultType="order">
+        select * from orders where id = #{id}
+    </select>
+
+    <!-- 对应 Flask 的 visible_orders()：先按门店隔离，再按角色只给本人相关订单 -->
+    <select id="listVisible" resultType="order">
+        select * from orders where store_id = #{storeId}
+        <if test="role == 'customer'">and customer_id = #{uid}</if>
+        <if test="role == 'service'">and customer_service_id = #{uid}</if>
+        <if test="role == 'photographer'">and photographer_id = #{uid}</if>
+        <if test="role == 'retoucher'">and retoucher_id = #{uid}</if>
+        order by created_at desc
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        insert into orders(code, store_id, customer_id, package_id, package_name, package_price, retouch_quota,
+                           raw_included, package_description, appointment_status, appointment_note, appointment_at,
+                           stage, customer_service_id, photographer_id, retoucher_id, album_password_hash,
+                           album_password_code, album_password_used, selection_locked, closed, created_at, version_id)
+        values (#{code}, #{storeId}, #{customerId}, #{packageId}, #{packageName}, #{packagePrice}, #{retouchQuota},
+                #{rawIncluded}, coalesce(#{packageDescription}, ''), coalesce(#{appointmentStatus}, 'active'),
+                coalesce(#{appointmentNote}, ''), #{appointmentAt}, coalesce(#{stage}, '待首款'),
+                #{customerServiceId}, #{photographerId}, #{retoucherId}, #{albumPasswordHash},
+                #{albumPasswordCode}, coalesce(#{albumPasswordUsed}, 0), coalesce(#{selectionLocked}, 0),
+                coalesce(#{closed}, 0), coalesce(#{createdAt}, now()), 1)
+    </insert>
+
+    <update id="updateStage">
+        update orders set stage = #{stage}, version_id = version_id + 1 where id = #{id}
+    </update>
+
+    <update id="updateAssignments">
+        update orders
+        set customer_service_id = #{serviceId},
+            photographer_id = #{photographerId},
+            retoucher_id = #{retoucherId},
+            version_id = version_id + 1
+        where id = #{id}
+    </update>
+
+    <update id="updateAlbumPassword">
+        update orders
+        set album_password_hash = #{hash}, album_password_code = #{code}, album_password_used = coalesce(#{used}, 0)
+        where id = #{id}
+    </update>
+
+    <update id="updateAlbumUsed">
+        update orders set album_password_used = #{used} where id = #{id}
+    </update>
+
+    <update id="updateAppointment">
+        update orders
+        set appointment_at = #{appointmentAt},
+            appointment_note = #{note},
+            appointment_status = coalesce(#{status}, appointment_status),
+            version_id = version_id + 1
+        where id = #{id}
+    </update>
+
+    <update id="updateSelectionLocked">
+        update orders set selection_locked = #{locked}, version_id = version_id + 1 where id = #{id}
+    </update>
+
+    <update id="updateSelectionLockedAndStage">
+        update orders
+        set selection_locked = #{locked}, stage = #{stage}, version_id = version_id + 1
+        where id = #{id}
+    </update>
+
+    <update id="updateClosed">
+        update orders set closed = #{closed}, stage = #{stage}, version_id = version_id + 1 where id = #{id}
+    </update>
+
+    <update id="touchVersion">
+        update orders set version_id = version_id + 1 where id = #{id}
+    </update>
+</mapper>
